@@ -127,7 +127,7 @@ const vn=n=>(Math.round(n*10)/10).toString().replace('.',',');
 const key=s=>s.toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
 
 /* âm thanh */
-const SND={},load=()=>fetch('sounds2.json').then(r=>r.json()).then(a=>{for(const s of a)SND[s.id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(s.mp3),c=>c.charCodeAt())],{type:'audio/mpeg'}))});let ready=load();
+const SND={},load=()=>fetch('sounds3.json').then(r=>r.json()).then(a=>{for(const s of a)SND[s.id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(s.mp3),c=>c.charCodeAt())],{type:'audio/mpeg'}))});let ready=load();
 const au=new Audio();let cur='',ctx;
 const play=(id,rate=1)=>{if(!SND[id]){ready.catch(()=>ready=load()).then(()=>SND[id]?play(id,rate):fail()).catch(fail);return}if(cur!==id){au.src=SND[id];cur=id}au.currentTime=0;au.playbackRate=rate;au.play().catch(e=>{if(e.name!=='AbortError')fail()})};
 const fail=()=>{if(!$('#err'))card.insertAdjacentHTML('afterbegin','<p id="err">Chưa phát được âm thanh. Con kiểm tra mạng và âm lượng rồi bấm nghe lại nhé.</p>')};
