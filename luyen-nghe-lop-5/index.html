@@ -127,7 +127,7 @@ const vn=n=>(Math.round(n*10)/10).toString().replace('.',',');
 const key=s=>s.toLowerCase().replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
 
 /* âm thanh */
-const SND={},load=()=>fetch('sounds.json').then(r=>r.json()).then(a=>{for(const s of a)SND[s.id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(s.mp3),c=>c.charCodeAt())],{type:'audio/mpeg'}))});let ready=load();
+const SND={},load=()=>fetch('sounds2.json').then(r=>r.json()).then(a=>{for(const s of a)SND[s.id]=URL.createObjectURL(new Blob([Uint8Array.from(atob(s.mp3),c=>c.charCodeAt())],{type:'audio/mpeg'}))});let ready=load();
 const au=new Audio();let cur='',ctx;
 const play=(id,rate=1)=>{if(!SND[id]){ready.catch(()=>ready=load()).then(()=>SND[id]?play(id,rate):fail()).catch(fail);return}if(cur!==id){au.src=SND[id];cur=id}au.currentTime=0;au.playbackRate=rate;au.play().catch(e=>{if(e.name!=='AbortError')fail()})};
 const fail=()=>{if(!$('#err'))card.insertAdjacentHTML('afterbegin','<p id="err">Chưa phát được âm thanh. Con kiểm tra mạng và âm lượng rồi bấm nghe lại nhé.</p>')};
@@ -136,7 +136,7 @@ const paint=()=>{const b=$('.bar i');if(b)b.style.width=(b.dataset.a===cur&&au.d
 for(const e of['timeupdate','ended','play','pause'])au.addEventListener(e,paint);au.addEventListener('playing',()=>$('#err')?.remove());
 const left=a=>2-((S.used||{})[S.st+':'+a]||0);
 const listen=(a,r)=>{if(exam()){if(left(a)<1)return;const k=S.st+':'+a;S.used[k]=(S.used[k]||0)+1;save()}play(a,r)};
-const player=(a,t)=>`<div class="player"><button class="pl" data-a="${a}" data-t="${t}">${t}</button><div class="bar"><i data-a="${a}"></i></div>${exam()?'':`<button data-slow="${a}">Nghe chậm</button><button data-stop>Dừng</button>`}<small id="left"></small></div>`;
+const player=(a,t)=>{const nat=a[0]==='b'&&!exam()?a:'';if(nat)a+='c';return`<div class="player"><button class="pl" data-a="${a}" data-t="${t}">${t}</button><div class="bar"><i data-a="${a}"></i></div>${exam()?'':`${nat?`<button data-say="${nat}">Giọng như thi thật</button>`:a[0]==='s'?`<button data-say="${a}x">Nghe từng từ</button>`:''}<button data-stop>Dừng</button>`}<small id="left"></small></div>`};
 const ding=ok=>{try{ctx??=new AudioContext;(ok?[660,880,1175]:[260,200]).forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.3)})}catch{}};
 const line=(id,en,vi)=>`<div class="ln"><button class="ic" data-say="${id}" aria-label="Nghe câu này">${SPK}</button><div><strong>${en}</strong><span>${vi}</span></div></div>`;
 const script=k=>`<h3>Lời bài nghe</h3>`+T[k].map((x,i)=>line(k+'-'+i,...x)).join('');
